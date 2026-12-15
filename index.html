@@ -42,6 +42,24 @@ tr:nth-child(even) td{background:rgba(127,127,127,.06)}
 @media(max-width:520px){.hd h1{font-size:14px}.hd img{width:48px;height:48px}.hd p{font-size:11px}}
 @media print{.noprint,.tabs{display:none!important}body{background:#fff;color:#000;max-width:none}.card,.hd{box-shadow:none}}
 #modal.hide,#toast.hide,.hide{display:none!important}
+
+.fl{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
+.fl .wide{grid-column:1/-1}
+@media(min-width:640px){.fl .wide{grid-column:span 2}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 6px;text-align:center}
+.kpi b{display:block;font-size:22px;color:var(--ac);line-height:1.2}.kpi span{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}
+td.n,th.n{text-align:center}
+tr.gh td{background:rgba(27,107,52,.12)!important;font-weight:700;color:var(--ac);font-size:13px}
+tr.tot td{font-weight:700;border-top:2px solid var(--ac)}
+.rtitle{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.dd{width:100%;text-align:left;padding:10px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx)}
+.tp{border:1px solid var(--bd);border-radius:8px;padding:8px;margin-top:6px;background:var(--card)}
+#tList{max-height:50vh;overflow:auto;margin:8px 0}
+#tList details summary{cursor:pointer;padding:9px 8px;font-weight:600;background:var(--bg);border-radius:6px;margin-top:6px}
+label.tk{display:flex;gap:8px;align-items:center;margin:0;padding:8px 6px;font-size:14.5px;color:var(--tx);border-bottom:1px solid var(--bd)}label.tk input{width:auto}
+.tf{display:flex;gap:8px;justify-content:flex-end}
+a.pdf.ic{font-size:20px;text-decoration:none;padding:4px 10px;display:inline-block}
 </style></head><body>
 <div class="hd"><img id="lg" alt="AVAHS"><div><h1>A.V. Institute of Allied Health Science</h1><p>UGC Approved University &amp; South India Paramedical Council · Reg. No. PY // CC // 8619</p><p><b>Laboratory Register</b> <span class="noprint" id="st"></span></p></div></div>
 <div class="tabs" id="tabs"><button data-t="att" class="on">Attendance</button><button data-t="smp">Sample collection</button><button data-t="rep">Reports</button><button data-t="reg" class="hide">Register students</button><button data-t="cfg">Settings</button></div>
@@ -61,19 +79,23 @@ tr:nth-child(even) td{background:rgba(127,127,127,.06)}
   <div class="row"><div><label>BP (mmHg)</label><input id="pB" placeholder="120/80"></div><div><label>Height (cm)</label><input id="pH" type="number"></div><div><label>Weight (kg)</label><input id="pW" type="number"></div></div>
   <div class="row"><div><label>Sample collected for lab</label><select id="pL"><option value="">Select</option><option>Apollo</option><option>Discover</option></select></div>
   <div><label>Sample given</label><div class="chk"><label><input type="checkbox" class="sm" value="Blood">Blood</label><label><input type="checkbox" class="sm" value="Urine">Urine</label></div></div></div>
+  <div style="margin-top:8px"><label>Tests requested</label><button type="button" class="dd" id="tBtn">Select tests ▾</button>
+  <div class="tp hide" id="tPanel"><input id="tQ" placeholder="Search tests…" autocomplete="off"><div id="tList"></div><div class="tf"><button type="button" class="sec" id="tClr">Clear</button><button type="button" class="add" id="tDone" style="margin:0">Done</button></div></div>
+  <div class="mu" id="tSel" style="margin-top:6px"></div></div>
+  <div class="row"><div><label>Amount paid (₹)</label><input id="pP" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter amount"></div></div>
   <button class="add" id="sB">Save &amp; sign</button><div id="sM"></div>
  </div>
 </div>
 
 <div id="rep" class="hide">
- <div id="rTitle" class="rtitle"></div><div class="card noprint"><div class="row">
-  <div><label>Report</label><select id="rT"><option value="d">Daily</option><option value="m">Monthly</option><option value="a">All records</option></select></div>
-  <div><label id="rPl">Date</label><input id="rD" type="date"><input id="rM" type="month" class="hide"></div>
-  <div style="flex:2"><label>Search (patient, student, ecode, lab)</label><input id="rQ" placeholder="Search…"></div></div>
-  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="sec" id="xB">⬇ Export to Excel</button><button class="sec" id="pB">🖨 Print report</button></div></div>
- <div class="card"><h2 style="margin-top:0">1) Attendance summary</h2><div id="r1"></div></div>
- <div class="card"><h2 style="margin-top:0">2) Patients per lab (by sex and age group)</h2><div class="tw" id="r2"></div></div>
- <div class="card"><h2 style="margin-top:0">3) Samples collected</h2><div class="tw" id="r3"></div></div>
+ <div class="card noprint"><div class="fl">
+  <div><label>Search by</label><select id="rT"><option value="d">Date</option><option value="m">Month</option><option value="c">Custom dates</option><option value="a">All records</option></select></div>
+  <div><label id="rPl">Date</label><input id="rD" type="date"><input id="rM" type="month" class="hide"><div id="rC" class="hide" style="display:flex;gap:6px"><input id="rF" type="date" title="From"><input id="rU" type="date" title="To"></div></div>
+  <div class="wide"><label>Student name</label><input id="rQ" list="stl" placeholder="Type or pick a student (optional)" autocomplete="off"><datalist id="stl"></datalist></div></div>
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="sec" id="xB">⬇ Excel</button><button class="sec" id="prB">🖨 Print</button></div></div>
+ <div id="rTitle" class="rtitle"></div>
+ <div class="kpis" id="rK"></div>
+ <div class="card"><div class="tw" id="r3"></div><div id="rN"></div></div>
 </div>
 
 <div id="reg" class="hide">
@@ -82,7 +104,7 @@ tr:nth-child(even) td{background:rgba(127,127,127,.06)}
  <div class="card"><b id="gT">Registered</b><div class="tw" id="gL"></div></div>
 </div>
 <div id="cfg" class="hide"><div class="card"><label>Google Sheet web app URL</label><input id="cU" placeholder="https://script.google.com/macros/s/.../exec"><label>Passcode (lab passcode; admin passcode on the admin PC)</label><input id="cK" type="password"><button class="add" id="cB">Save &amp; connect</button><div id="cM"></div></div></div>
-<div id="modal" class="hide"></div><div id="toast" class="hide"></div>
+<div id="toast" class="hide"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -101,7 +123,17 @@ var ROLE="user";function setRole(){var b=document.querySelector('[data-t="reg"]'
 var CFG={};try{CFG=JSON.parse(localStorage.getItem("labcfg")||"{}")}catch(e){}
 function api(m,body){var u=CFG.url+(m=="GET"?"?key="+encodeURIComponent(CFG.key):"");
  return fetch(u,m=="GET"?{}:{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({key:CFG.key},body))}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);return j})}
-function norm(c,r){if(c=="smp"){r.samples=String(r.samples||"").split(",").filter(Boolean);r.age=+r.age}return r}
+function lp(n){return(n<10?"0":"")+n}
+function dOnly(v){if(v==null||v==="")return"";v=String(v);var m=v.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+ if(m&&(!m[2]||v.slice(-1)!="Z"||(m[2]=="00"&&m[3]=="00")))return m[1];
+ var d=new Date(v);if(isNaN(d))return m?m[1]:"";return d.getFullYear()+"-"+lp(d.getMonth()+1)+"-"+lp(d.getDate())}
+function tsDate(v){v=String(v||"");var m=v.match(/^(\d{4}-\d{2}-\d{2})T/);return m?m[1]:dOnly(v)}
+function sOf(r){var s=S.students.filter(function(x){return(r.sid&&x.id==r.sid)||(r.ecode&&String(x.ecode).toLowerCase()==String(r.ecode).toLowerCase())})[0];return s?s.name:""}
+function norm(c,r){
+ if(c=="smp"){r.samples=String(r.samples||"").split(",").map(function(s){return s.trim()}).filter(Boolean);r.age=parseInt(r.age,10);r.ts=String(r.ts||"");
+  r.date=(r.ts&&tsDate(r.ts))||dOnly(r.date);r.student=r.student||sOf(r);r.pname=r.pname||"";r.sex=r.sex||"";r.lab=r.lab||"";r.sig=r.sig||"";r.tests=String(r.tests||"").split("|").map(function(t){return t.trim()}).filter(Boolean);r.paid=(r.paid===""||r.paid==null)?NaN:parseFloat(r.paid)}
+ if(c=="att"){r.time=String(r.time||"");r.date=(r.time&&tsDate(r.time))||dOnly(r.date);r.name=r.name||sOf(r)}
+ return r}
 function load(){if(!CFG.url)return;$("st").textContent="Syncing…";
  api("GET").then(function(j){["students","att","smp"].forEach(function(c){S[c]=(j[c]||[]).map(function(r){r.id=String(r.id);return norm(c,r)})});ROLE=j.role||"user";setRole();$("st").textContent="Synced "+new Date().toLocaleTimeString()+(ROLE=="admin"?" · Admin":"");render()}).catch(function(e){$("st").textContent="Sync failed: "+e.message})}
 function put(c,id,o){var rec=Object.assign({id:id},o),w=Object.assign({},rec);
@@ -130,44 +162,64 @@ $("aB").onclick=function(){var sid=$("aS").value,e=$("aE").value.trim(),s=S.stud
  var id=today+"_"+sid;if(S.att.some(function(a){return a.id==id}))return msg("aM",s.name+" is already marked present today.",1);
  msg("aM","Checking…",1);
  api("POST",{op:"put",c:"att",id:id,sid:sid,ecode:e,o:{date:today,time:now()}}).then(function(){$("aE").value="";msg("aM",s.name+" marked present.",1);load()}).catch(function(x){msg("aM",x.message)})};
+/* tests */
+var TESTS=[
+["Clinical Pathology",["HB TC DC & ESR","RBC","AEC","Complete haemogram","Peripheral Smear","MP & MF (malaria parasite)","PCV (packed cell volume)","BT & CT (bleeding time, clotting time)","Prothrombin Time with INR","Platelet Count","Blood Grouping & Rh Type","Reticulocytes Count","LE Cells","Coomb's Test (Direct/Indirect)"]],
+["Urine Analysis",["Routine - Alb. Sug. Dep.","Urine complete analysis","24 Hrs Urine analysis (creatinine, T protein, P,Ca)","24 Hrs Urine Micro Albumin","Spot Microalbuminuria","Protein/Creatinine Ratio","Acetone","BS BP & Urobilinogen","Bence - Jones Protein","Pregnancy Test","Spot albumin / Creatinine Ratio","Chyluria","Urine Calcium","Urine creatinine","Urine Electrolyte"]],
+["Faeces",["Stool - Ova, Cyst, Amoebae","Stool - Occult Blood","Stool - Hanging Drop","Stool Reducing Substances"]],
+["Semen Analysis",["Semen Analysis"]],
+["Bio Chemistry",["Blood Sugar (F / PP / Random)","G.T.T. (75 gms/100 gms)","Glycosylated HB (HbA1c)","Blood Urea","Serum Cholesterol","Serum Creatinine","Lipid Profile","Cardiac Profile","LFT","CPK - MB, CPX","Serum Bilirubin T & D","SGOT, SGPT","Serum Protein, A/G Ratio","Alk. Phosphatase","Acid Phosphatase","Serum Calcium","Serum Phosphorus","Serum Uric Acid","Iron, Ferritin","Electrolytes","Serum Bicarbonate","PSA","RP 1, RP 2","Amylase","GGT","C - Peptide","Folic Acid","Insulin"]],
+["Serology",["Blood VDRL/TPHA","Blood Widal - Slide / Tube","HIV I & II","HIV I & II ELISA/Western Blot","RA Factor","ASLO Titre","C-Reactive Protein","Chikungunya IgG/IgM","Leptospira IgG/IgM","Dengue NS1 Ag, IgG, IgM"]],
+["Culture & Sensitivity",["Urine C&S","Blood C&S (enteric / non-enteric)","Pus C&S","Throat Swab C&S","Sputum Bacterial C&S","Sputum AFB C&S","Stool C&S"]],
+["Hormones Study",["T3, T4, TSH (Total/Free)","LH, FSH","Beta HCG","Prolactin","Progesterone","CA 125, 15.3, 19.9","Estradiol","Testosterone","Anti Sperm Antibody","Vitamin B12","Cortisol","25 OH - Vitamin D3","ANA","Anti CCP","CEA","IgE","AMH","Alfa Feto Protein (AFP)"]],
+["Hepatitis Markers",["HBsAg","Anti HCV","Anti HAV IgG & IgM","Anti HBE - HBe Ag","Anti HBC Total/IgM","Anti HEV IgG & IgM"]],
+["Master Health Check Up",["ECG","Other Investigations (if any)"]]];
+var SEL=new Set();
+function tSummary(){var a=Array.from(SEL);$("tBtn").textContent=(a.length?a.length+" test"+(a.length>1?"s":"")+" selected":"Select tests")+" ▾";$("tSel").textContent=a.join(", ")}
+function tRender(){var q=$("tQ").value.trim().toLowerCase(),h="";
+ TESTS.forEach(function(c,ci){var it=c[1].filter(function(t){return!q||t.toLowerCase().indexOf(q)>=0||c[0].toLowerCase().indexOf(q)>=0});if(!it.length)return;
+  var n=c[1].filter(function(t){return SEL.has(t)}).length;
+  h+='<details'+(q?" open":"")+' data-c="'+ci+'"><summary>'+esc(c[0])+(n?' <span class="ok">('+n+')</span>':"")+'</summary>'+it.map(function(t){return'<label class="tk"><input type="checkbox" data-k="'+esc(t)+'"'+(SEL.has(t)?" checked":"")+'>'+esc(t)+'</label>'}).join("")+'</details>'});
+ $("tList").innerHTML=h||'<p class="mu">No match.</p>'}
+function tReset(){SEL.clear();$("tQ").value="";$("tPanel").classList.add("hide");tSummary();tRender()}
+$("tBtn").onclick=function(){$("tPanel").classList.toggle("hide")};
+$("tDone").onclick=function(){$("tPanel").classList.add("hide")};
+$("tClr").onclick=function(){SEL.clear();tSummary();tRender()};
+$("tQ").oninput=tRender;
+$("tList").onchange=function(e){var i=e.target;if(!i.dataset.k)return;if(i.checked)SEL.add(i.dataset.k);else SEL.delete(i.dataset.k);tSummary();
+ var d=i.closest("details"),ci=+d.dataset.c,n=TESTS[ci][1].filter(function(t){return SEL.has(t)}).length;d.querySelector("summary").innerHTML=esc(TESTS[ci][0])+(n?' <span class="ok">('+n+')</span>':"")};
+tRender();tSummary();
 /* sample collection */
 $("sB").onclick=function(){var sid=$("sS").value,e=$("sE").value.trim(),s=S.students.filter(function(x){return x.id==sid})[0],sm=[].filter.call(document.querySelectorAll(".sm"),function(c){return c.checked}).map(function(c){return c.value});
  if(!s)return msg("sM","Select the student.");if(!e)return msg("sM","Enter your ecode to sign.");
  if(!$("pN").value.trim()||!$("pA").value||!$("pX").value)return msg("sM","Patient name, age and sex are required.");
- if(!$("pL").value)return msg("sM","Select the lab.");if(!sm.length)return msg("sM","Select at least one sample.");
+ if(!$("pL").value)return msg("sM","Select the lab.");if($("pP").value!==""&&+$("pP").value<0)return msg("sM","Amount paid cannot be negative.");if(!sm.length)return msg("sM","Select at least one sample.");
  var ts=now(),id="s"+ts.replace(/\D/g,"");msg("sM","Saving…",1);
- api("POST",{op:"put",c:"smp",id:id,sid:sid,ecode:e,o:{date:ts.slice(0,10),ts:ts,pname:$("pN").value.trim(),age:$("pA").value,sex:$("pX").value,bp:$("pB").value.trim(),ht:$("pH").value,wt:$("pW").value,lab:$("pL").value,samples:sm.join(",")}})
- .then(function(){["pN","pA","pB","pH","pW","sE"].forEach(function(i){$(i).value=""});$("pX").value=$("pL").value="";[].forEach.call(document.querySelectorAll(".sm"),function(c){c.checked=false});msg("sM","Saved and digitally signed by "+s.name+".",1);load()}).catch(function(x){msg("sM",x.message)})};
+ api("POST",{op:"put",c:"smp",id:id,sid:sid,ecode:e,o:{date:ts.slice(0,10),ts:ts,pname:$("pN").value.trim(),age:$("pA").value,sex:$("pX").value,bp:$("pB").value.trim(),ht:$("pH").value,wt:$("pW").value,lab:$("pL").value,samples:sm.join(","),tests:Array.from(SEL).join("|"),paid:$("pP").value}})
+ .then(function(){tReset();["pN","pA","pB","pH","pW","sE","pP"].forEach(function(i){$(i).value=""});$("pX").value=$("pL").value="";[].forEach.call(document.querySelectorAll(".sm"),function(c){c.checked=false});msg("sM","Saved and digitally signed by "+s.name+".",1);load()}).catch(function(x){msg("sM",x.message)})};
 /* reports */
-$("rT").onchange=function(){var t=$("rT").value;$("rD").classList.toggle("hide",t!="d");$("rM").classList.toggle("hide",t!="m");$("rPl").classList.toggle("hide",t=="a");$("rPl").textContent=t=="d"?"Date":"Month";render()};
-["rD","rM","rQ"].forEach(function(i){$(i).oninput=render});
-var groups=[["0–12",0,12],["13–17",13,17],["18–39",18,39],["40–59",40,59],["60+",60,200]];
-function grp(a){for(var i=0;i<groups.length;i++)if(a>=groups[i][1]&&a<=groups[i][2])return i;return 4}
-function period(d){var t=$("rT").value;return t=="a"||(t=="d"?d==$("rD").value:d.slice(0,7)==$("rM").value)}
+$("rT").onchange=function(){var t=$("rT").value;$("rD").classList.toggle("hide",t!="d");$("rM").classList.toggle("hide",t!="m");$("rC").classList.toggle("hide",t!="c");$("rPl").classList.toggle("hide",t=="a");$("rPl").textContent=t=="d"?"Date":t=="m"?"Month":"From – To";render()};
+["rD","rM","rF","rU","rQ"].forEach(function(i){["input","change"].forEach(function(ev){$(i).addEventListener(ev,render)})});
+function period(d){var t=$("rT").value;if(t=="a")return true;if(t=="d")return d==$("rD").value;if(t=="m")return d.slice(0,7)==$("rM").value;
+ var f=$("rF").value,u=$("rU").value;return(!f||d>=f)&&(!u||d<=u)}
 function smpRows(){var q=$("rQ").value.trim().toLowerCase();
- return S.smp.filter(function(x){return period(x.date)&&(!q||[x.pname,x.student,x.ecode,x.lab,x.sex].join(" ").toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return a.ts<b.ts?-1:1})}
+ return S.smp.filter(function(x){return period(x.date)&&(!q||String(x.student).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return a.ts<b.ts?-1:1})}
 function attDays(){var m={};S.att.filter(function(a){return period(a.date)}).forEach(function(a){(m[a.date]=m[a.date]||[]).push(a)});return m}
-function dt(d){var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
-function rep(){var t=$("rT").value;$("rTitle").textContent=(t=="d"?"Daily Report - "+dt($("rD").value):t=="m"?"Monthly Report - "+$("rM").value:"All Records")+"  |  "+new Date().toLocaleString();
- var rows=smpRows(),days=attDays(),keys=Object.keys(days).sort(),n=S.students.length;
- var uniq={};keys.forEach(function(k){days[k].forEach(function(a){uniq[a.ecode]=1})});
- var h='<p>Registered students: <b>'+n+'</b> · Days with attendance: <b>'+keys.length+'</b> · Students present at least once: <b>'+Object.keys(uniq).length+'</b></p>';
- if($("rT").value=="d"){var pr=(days[$("rD").value]||[]);var ids=pr.map(function(a){return a.ecode});
-  h+='<p><span class="ok">Present ('+pr.length+'):</span> '+(pr.map(function(a){return esc(a.name)}).join(", ")||"–")+'</p><p><span class="bad">Absent ('+Math.max(0,n-pr.length)+'):</span> '+(S.students.filter(function(s){return ids.indexOf(s.ecode)<0}).map(function(s){return esc(s.name)}).join(", ")||"–")+'</p>'}
- else h+='<table><tr><th>Date</th><th>Present</th><th>Absent</th></tr>'+keys.map(function(k){return'<tr><td>'+dt(k)+'</td><td>'+days[k].length+'</td><td>'+Math.max(0,n-days[k].length)+'</td></tr>'}).join("")+'</table>';
- $("r1").innerHTML=h;
- var labs=["Apollo","Discover"],t='<table><tr><th>Lab</th><th>Sex</th>'+groups.map(function(g){return'<th>'+g[0]+'</th>'}).join("")+'<th>Total</th></tr>';
- labs.forEach(function(l){var lr=rows.filter(function(x){return x.lab==l});
-  ["Male","Female","Other"].forEach(function(sx,i){var c=groups.map(function(){return 0});lr.filter(function(x){return x.sex==sx}).forEach(function(x){c[grp(x.age)]++});
-   t+='<tr><td>'+(i?"":"<b>"+l+" ("+lr.length+")</b>")+'</td><td>'+sx+'</td>'+c.map(function(v){return'<td>'+v+'</td>'}).join("")+'<td>'+c.reduce(function(a,b){return a+b},0)+'</td></tr>'})});
- $("r2").innerHTML=t+'</table>';
- $("r3").innerHTML=rows.length?'<table><tr><th>S.No</th><th>Date</th><th>Patient</th><th>Sex</th><th>Age</th><th>Blood</th><th>Urine</th><th>Lab</th><th>Collected by</th><th>Report</th></tr>'+rows.map(function(x,i){return'<tr><td>'+(i+1)+'</td><td>'+dt(x.date)+'</td><td>'+esc(x.pname)+'</td><td>'+esc(x.sex)+'</td><td>'+x.age+'</td><td>'+(x.samples.indexOf("Blood")>=0?"✓":"")+'</td><td>'+(x.samples.indexOf("Urine")>=0?"✓":"")+'</td><td>'+esc(x.lab)+'</td><td>'+esc(x.student)+'</td><td><a class="pdf" data-id="'+esc(x.id)+'">📄 PDF</a></td></tr>'}).join("")+'</table>':'<p class="mu">No samples for this selection.</p>'}
+function dt(d){var p=String(d||"").split("-");return p.length==3?p[2]+"/"+p[1]+"/"+p[0]:""}
+var stKey="";
+function rep(){var t=$("rT").value,q=$("rQ").value.trim();
+ var k=S.students.map(function(x){return x.name}).join("|");if(k!=stKey){stKey=k;$("stl").innerHTML=S.students.map(function(x){return'<option value="'+esc(x.name)+'">'}).join("")}
+ var ttl=t=="d"?"Date · "+dt($("rD").value):t=="m"?"Month · "+$("rM").value:t=="c"?"Custom · "+(dt($("rF").value)||"…")+" to "+(dt($("rU").value)||"…"):"All records";
+ $("rTitle").innerHTML="<span>"+esc(ttl+(q?"  |  Student: "+q:""))+"</span>";
+ var rows=smpRows(),m=rows.filter(function(x){return x.sex=="Male"}).length,f=rows.filter(function(x){return x.sex=="Female"}).length,o=rows.length-m-f;
+ $("rK").innerHTML=[["Patients",rows.length],["Male",m],["Female",f]].concat(o?[["Other",o]]:[]).map(function(k){return'<div class="kpi"><b>'+k[1]+'</b><span>'+k[0]+'</span></div>'}).join("");
+ $("r3").innerHTML=rows.length?'<table><tr><th>#</th><th>Patient</th><th>Sex</th><th class="n">Age</th><th class="n">PDF</th></tr>'+rows.map(function(x,i){
+  return'<tr><td>'+(i+1)+'</td><td>'+esc(x.pname)+(t!="d"?'<br><span class="mu">'+dt(x.date)+'</span>':"")+'</td><td>'+esc(x.sex)+'</td><td class="n">'+(isNaN(x.age)?"":x.age)+'</td><td class="n"><a class="pdf ic" data-id="'+esc(x.id)+'" title="Download PDF report">📄</a></td></tr>'}).join("")+'</table>':'<p class="mu">No patients for this search.</p>';
+ var other=S.smp.length-rows.length;
+ $("rN").innerHTML=!S.smp.length?'<p class="mu noprint">No records received from the sheet yet.</p>':(!rows.length&&other>0?'<p class="mu noprint">'+other+' record(s) exist outside this search. Change the date or choose “All records”.</p>':'')}
 $("r3").onclick=function(e){var a=e.target.closest("a.pdf");if(a)openRep(a.dataset.id)};
-function openRep(id){var x=S.smp.filter(function(s){return s.id==id})[0];if(!x)return;
- var kv=[["Patient",x.pname],["Age / Sex",x.age+" / "+x.sex],["BP",x.bp||"–"],["Height",x.ht?x.ht+" cm":"–"],["Weight",x.wt?x.wt+" kg":"–"],["Lab",x.lab],["Samples",x.samples.join(", ")],["Date",x.ts.replace("T"," ").slice(0,16)],["Collected by",x.student+(x.ecode?" ("+x.ecode+")":"")]];
- $("modal").innerHTML='<div class="card"><div class="mh"><img src="'+LOGO+'"><div><b>A.V. Institute of Allied Health Science</b><span>Laboratory Sample Report</span></div></div><div class="kv">'+kv.map(function(r){return'<b>'+r[0]+'</b><span>'+esc(r[1])+'</span>'}).join("")+'</div><p class="mu">✔ '+esc(x.sig)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="add" id="mP">⬇ Download PDF</button><button class="sec" id="mX">Close</button></div></div>';
- $("modal").classList.remove("hide");$("mX").onclick=function(){$("modal").classList.add("hide")};
- $("mP").onclick=function(){if(!window.jspdf)return toast("PDF library not loaded");
+function openRep(id){var x=S.smp.filter(function(r){return r.id==id})[0];if(x)mkPdf(x)}
+function mkPdf(x){if(!window.jspdf)return toast("PDF library not loaded");
  var d=new jspdf.jsPDF(),W=210,y,G=[27,107,52];
  d.setFillColor(G[0],G[1],G[2]);d.rect(0,0,W,4,"F");try{d.addImage(LOGO,"JPEG",14,9,26,26)}catch(e){}
  d.setFont("helvetica","bold");d.setTextColor(185,28,28);d.setFontSize(15);d.text("A.V. INSTITUTE OF ALLIED HEALTH SCIENCE",46,19);
@@ -181,24 +233,33 @@ function openRep(id){var x=S.smp.filter(function(s){return s.id==id})[0];if(!x)r
   p.forEach(function(r,i){if(i%2==0){d.setFillColor(243,247,244);d.rect(14,y,W-28,8,"F")}d.setFontSize(10);d.setFont("helvetica","normal");d.setTextColor(90);d.text(r[0],17,y+5.5);d.setFont("helvetica","bold");d.setTextColor(20);d.text(String(r[1]),72,y+5.5);y+=8});
   d.setDrawColor(190);d.setLineWidth(.2);d.rect(14,y0,W-28,y-y0);y+=8}
  box("PATIENT DETAILS",[["Name",x.pname],["Age / Sex",x.age+" yrs / "+x.sex],["Blood pressure",x.bp?x.bp+" mmHg":"-"],["Height",x.ht?x.ht+" cm":"-"],["Weight",x.wt?x.wt+" kg":"-"]]);
- box("SAMPLE DETAILS",[["Collected for lab",x.lab],["Sample(s) given",x.samples.join(", ")],["Date & time",x.ts.replace("T"," ").slice(0,16)],["Collected by",x.student+(x.ecode?" ("+x.ecode+")":"")]]);
+ box("SAMPLE DETAILS",[["Collected for lab",x.lab],["Sample(s) given",x.samples.join(", ")],["Amount paid",isNaN(x.paid)?"-":"Rs. "+x.paid],["Date & time",x.ts.replace("T"," ").slice(0,16)],["Collected by",x.student+(x.ecode?" ("+x.ecode+")":"")]]);
+ if(x.tests.length){d.setFont("helvetica","normal");d.setFontSize(9.5);
+  var half=Math.ceil(x.tests.length/2),cols=[x.tests.slice(0,half),x.tests.slice(half)],lay=cols.map(function(c){return c.map(function(t){return d.splitTextToSize("- "+t,84)})}),
+   hs=lay.map(function(c){return c.reduce(function(a,l){return a+l.length*4.6+1.4},0)}),need=7+Math.max(hs[0],hs[1])+5;
+  if(y+need>268){d.addPage();y=20}
+  d.setFillColor(G[0],G[1],G[2]);d.rect(14,y,W-28,7,"F");d.setTextColor(255);d.setFont("helvetica","bold");d.setFontSize(10);d.text("TESTS REQUESTED ("+x.tests.length+")",17,y+5);
+  d.setFont("helvetica","normal");d.setFontSize(9.5);d.setTextColor(20);
+  lay.forEach(function(c,ci){var cy=y+13;c.forEach(function(l){d.text(l,17+ci*92,cy);cy+=l.length*4.6+1.4})});
+  d.setDrawColor(190);d.setLineWidth(.2);d.rect(14,y,W-28,need);y+=need+4}
+ if(y>235){d.addPage();y=20}
  y+=6;d.setDrawColor(60);d.setLineWidth(.3);d.line(14,y+14,80,y+14);d.line(W-80,y+14,W-14,y+14);
  d.setFont("helvetica","normal");d.setFontSize(9);d.setTextColor(60);d.text("Student signature",14,y+19);d.text("Authorised signatory",W-80,y+19);
  d.setFont("helvetica","italic");d.setTextColor(G[0],G[1],G[2]);d.text(x.sig,14,y+8);
  d.setDrawColor(200);d.line(14,280,W-14,280);d.setFont("helvetica","normal");d.setFontSize(8);d.setTextColor(120);d.text("Computer-generated report - A.V. Institute of Allied Health Science - Printed "+new Date().toLocaleString(),W/2,285,{align:"center"});
- save(d.output("blob"),"report_"+x.pname.replace(/\W+/g,"_")+"_"+x.date+".pdf")}}
+ save(d.output("blob"),"report_"+x.pname.replace(/\W+/g,"_")+"_"+x.date+".pdf");toast("PDF downloaded")}
 function save(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-$("pB").onclick=function(){window.print()};
+$("prB").onclick=function(){window.print()};
 $("xB").onclick=function(){if(!window.XLSX)return toast("Excel library not loaded");
  var rows=smpRows(),wb=XLSX.utils.book_new(),n=S.students.length;
- XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.map(function(x,i){return{"S.No":i+1,Date:dt(x.date),Patient:x.pname,Sex:x.sex,Age:x.age,"BP":x.bp,"Height cm":x.ht,"Weight kg":x.wt,Blood:x.samples.indexOf("Blood")>=0?"Yes":"",Urine:x.samples.indexOf("Urine")>=0?"Yes":"",Lab:x.lab,"Collected by":x.student,Ecode:x.ecode,Signature:x.sig}})),"Samples");
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.map(function(x,i){return{"S.No":i+1,Date:dt(x.date),Patient:x.pname,Sex:x.sex,Age:x.age,"BP":x.bp,"Height cm":x.ht,"Weight kg":x.wt,Blood:x.samples.indexOf("Blood")>=0?"Yes":"",Urine:x.samples.indexOf("Urine")>=0?"Yes":"",Lab:x.lab,Tests:x.tests.join("; "),"Amount paid":isNaN(x.paid)?"":x.paid,"Collected by":x.student,Ecode:x.ecode,Signature:x.sig}})),"Samples");
  var d=attDays();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(Object.keys(d).sort().map(function(k){return{Date:dt(k),Present:d[k].length,Absent:Math.max(0,n-d[k].length),"Present students":d[k].map(function(a){return a.name}).join(", ")}})),"Attendance");
  save(new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})]),"lab_report_"+($("rT").value=="d"?$("rD").value:$("rT").value=="m"?$("rM").value:"all")+".xlsx")};
 /* lists */
 function lists(){
  var d=S.att.filter(function(a){return a.date==today}).sort(function(a,b){return a.time<b.time?-1:1});
  $("aT").textContent="Present today ("+d.length+" of "+S.students.length+")";
- $("aL").innerHTML=d.length?'<table>'+d.map(function(a){return'<tr><td>'+esc(a.name)+'</td><td class="mu">'+a.time.slice(11,16)+'</td></tr>'}).join("")+'</table>':'<p class="mu">Nobody yet.</p>';
+ $("aL").innerHTML=d.length?'<table>'+d.map(function(a){return'<tr><td>'+esc(a.name||sOf(a))+'</td><td class="mu">'+(a.time||"").slice(11,16)+'</td></tr>'}).join("")+'</table>':'<p class="mu">Nobody yet.</p>';
  $("gT").textContent="Registered ("+S.students.length+")";
  $("gL").innerHTML=S.students.length?'<table><tr><th>Name</th><th>Ecode</th><th></th></tr>'+S.students.slice().sort(function(a,b){return a.name.localeCompare(b.name)}).map(function(s){return'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.ecode)+'</td><td><a class="pdf bad" data-del="'+esc(s.id)+'">remove</a></td></tr>'}).join("")+'</table>':'<p class="mu">No students yet. Register them first.</p>'}
 $("gL").onclick=function(e){var a=e.target.closest("[data-del]");if(a)del("students",a.dataset.del)};
